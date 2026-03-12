@@ -8,31 +8,96 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', sans-serif;
-            background: #1a1a2e;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
             color: #eee;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            overflow-y: auto;
         }
         .game {
             text-align: center;
-            max-width: 600px;
+            max-width: 650px;
             width: 100%;
             padding: 20px;
         }
-        h1 { margin-bottom: 20px; color: #e94560; }
-        canvas {
-            background: #16213e;
-            border-radius: 10px;
-            margin-bottom: 20px;
+        h1 {
+            margin-bottom: 8px;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #e94560, #f5a623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
         }
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+        .scoreboard .stat {
+            background: rgba(255,255,255,0.07);
+            padding: 8px 18px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+        .stat-value { color: #f5a623; font-weight: bold; }
+        .streak-value { color: #2ecc71; font-weight: bold; }
+        canvas {
+            background: radial-gradient(ellipse at center, #1a1a3e 0%, #0d0d1f 100%);
+            border-radius: 14px;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 0 60px rgba(233,69,96,0.05);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .info-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: #aaa;
+        }
+        .hint-text { color: #f5a623; font-style: italic; }
         .word {
-            font-size: 2rem;
-            letter-spacing: 0.5rem;
+            font-size: 2.2rem;
+            letter-spacing: 0.6rem;
             margin-bottom: 20px;
             min-height: 3rem;
+            font-weight: 300;
         }
+        .word .letter {
+            display: inline-block;
+            border-bottom: 3px solid rgba(255,255,255,0.2);
+            min-width: 28px;
+            margin: 0 4px;
+            padding-bottom: 4px;
+            transition: all 0.3s;
+        }
+        .word .letter.revealed {
+            border-bottom-color: #2ecc71;
+            color: #fff;
+            animation: popIn 0.3s ease;
+        }
+        .word .letter.lost {
+            border-bottom-color: #e94560;
+            color: #e94560;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .canvas-shake { animation: shake 0.4s ease; }
         .keyboard {
             display: flex;
             flex-wrap: wrap;
@@ -46,79 +111,186 @@
             font-size: 1rem;
             font-weight: bold;
             border: none;
-            border-radius: 6px;
-            background: #0f3460;
-            color: #eee;
+            border-radius: 8px;
+            background: linear-gradient(145deg, #1a1a4e, #0f3460);
+            color: #ccc;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.2s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
         }
-        .keyboard button:hover:not(:disabled) { background: #e94560; }
-        .keyboard button:disabled { background: #333; color: #666; cursor: default; }
-        .keyboard button.correct { background: #2ecc71; color: #fff; }
-        .keyboard button.wrong { background: #c0392b; color: #fff; }
+        .keyboard button:hover:not(:disabled) {
+            background: linear-gradient(145deg, #e94560, #c0392b);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233,69,96,0.4);
+        }
+        .keyboard button:disabled { background: #1a1a2e; color: #444; cursor: default; box-shadow: none; }
+        .keyboard button.correct {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(46,204,113,0.3);
+        }
+        .keyboard button.wrong {
+            background: linear-gradient(145deg, #c0392b, #96281b);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(192,57,43,0.3);
+        }
         .message {
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             margin-bottom: 15px;
             min-height: 2rem;
         }
-        .message.win { color: #2ecc71; }
-        .message.lose { color: #e94560; }
-        #newGame {
-            padding: 10px 30px;
+        .message.win {
+            color: #2ecc71;
+            text-shadow: 0 0 20px rgba(46,204,113,0.5);
+        }
+        .message.lose {
+            color: #e94560;
+            text-shadow: 0 0 20px rgba(233,69,96,0.5);
+        }
+        .points-earned {
             font-size: 1rem;
+            color: #f5a623;
+            margin-bottom: 10px;
+            min-height: 1.5rem;
+        }
+        #newGame {
+            padding: 12px 35px;
+            font-size: 1rem;
+            font-weight: bold;
             border: none;
-            border-radius: 6px;
-            background: #e94560;
+            border-radius: 25px;
+            background: linear-gradient(145deg, #e94560, #c0392b);
             color: #fff;
             cursor: pointer;
             display: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(233,69,96,0.4);
         }
-        #newGame:hover { background: #c0392b; }
-        .guesses-left { margin-bottom: 10px; color: #aaa; }
+        #newGame:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233,69,96,0.6);
+        }
+        .hearts {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+        .heart {
+            font-size: 1.4rem;
+            transition: all 0.3s;
+        }
+        .heart.lost {
+            opacity: 0.15;
+            transform: scale(0.8);
+        }
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120px) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: confettiFall 1.5s ease forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
     </style>
 </head>
 <body>
 <div class="game">
-    <h1>Hangman</h1>
-    <canvas id="canvas" width="300" height="300"></canvas>
-    <div class="guesses-left">Guesses left: <span id="remaining">6</span></div>
+    <h1>HANGMAN</h1>
+    <div class="scoreboard">
+        <div class="stat">Score: <span class="stat-value" id="score">0</span></div>
+        <div class="stat">Best: <span class="stat-value" id="highScore">0</span></div>
+        <div class="stat">Streak: <span class="streak-value" id="streak">0</span></div>
+        <div class="stat">W/L: <span class="stat-value" id="winLoss">0/0</span></div>
+    </div>
+    <canvas id="canvas" width="320" height="320"></canvas>
+    <div class="info-row">
+        <div class="hearts" id="hearts"></div>
+    </div>
     <div class="word" id="word"></div>
     <div class="keyboard" id="keyboard"></div>
     <div class="message" id="message"></div>
+    <div class="points-earned" id="pointsEarned"></div>
     <button id="newGame" onclick="startGame()">New Game</button>
 </div>
 
 <script>
 const WORDS = [
-    "javascript",
-    "elephant",
-    "galaxy",
-    "puzzle",
-    "wizard",
-    "oxygen",
-    "hockey",
-    "quartz",
-    "dolphin",
-    "volcano"
+    { word: "javascript", hint: "Programming language" },
+    { word: "elephant", hint: "Largest land animal" },
+    { word: "galaxy", hint: "Collection of stars" },
+    { word: "puzzle", hint: "Brain teaser" },
+    { word: "wizard", hint: "Magic user" },
+    { word: "oxygen", hint: "We breathe it" },
+    { word: "hockey", hint: "Ice sport" },
+    { word: "quartz", hint: "Common mineral" },
+    { word: "dolphin", hint: "Smart sea creature" },
+    { word: "volcano", hint: "Erupting mountain" }
 ];
 
 const MAX_WRONG = 6;
-let word, guessed, wrongCount, gameOver;
+let word, hint, guessed, wrongCount, gameOver;
+let score = 0, highScore = 0, winStreak = 0, wins = 0, losses = 0;
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
+// Load saved scores
+try {
+    const saved = JSON.parse(localStorage.getItem("hangmanStats"));
+    if (saved) {
+        score = saved.score || 0;
+        highScore = saved.highScore || 0;
+        winStreak = saved.winStreak || 0;
+        wins = saved.wins || 0;
+        losses = saved.losses || 0;
+    }
+} catch(e) {}
+
+function saveStats() {
+    localStorage.setItem("hangmanStats", JSON.stringify({ score, highScore, winStreak, wins, losses }));
+}
+
+function updateScoreboard() {
+    document.getElementById("score").textContent = score;
+    document.getElementById("highScore").textContent = highScore;
+    document.getElementById("streak").textContent = winStreak;
+    document.getElementById("winLoss").textContent = wins + "/" + losses;
+}
+
 function startGame() {
-    word = WORDS[Math.floor(Math.random() * WORDS.length)];
+    const entry = WORDS[Math.floor(Math.random() * WORDS.length)];
+    word = entry.word;
+    hint = entry.hint;
     guessed = new Set();
     wrongCount = 0;
     gameOver = false;
     document.getElementById("message").textContent = "";
     document.getElementById("message").className = "message";
+    document.getElementById("pointsEarned").textContent = "";
     document.getElementById("newGame").style.display = "none";
-    document.getElementById("remaining").textContent = MAX_WRONG;
+    updateHearts();
     buildKeyboard();
     updateWord();
     drawHangman();
+    updateScoreboard();
+}
+
+function updateHearts() {
+    const container = document.getElementById("hearts");
+    let html = "";
+    for (let i = 0; i < MAX_WRONG; i++) {
+        html += `<span class="heart ${i < wrongCount ? 'lost' : ''}">&#10084;</span>`;
+    }
+    container.innerHTML = html;
 }
 
 function buildKeyboard() {
@@ -143,7 +315,9 @@ function guess(letter) {
     } else {
         btn.classList.add("wrong");
         wrongCount++;
-        document.getElementById("remaining").textContent = MAX_WRONG - wrongCount;
+        updateHearts();
+        canvas.classList.add("canvas-shake");
+        setTimeout(() => canvas.classList.remove("canvas-shake"), 400);
     }
     btn.disabled = true;
     updateWord();
@@ -152,66 +326,185 @@ function guess(letter) {
 }
 
 function updateWord() {
-    const display = word.split("").map(l => guessed.has(l) ? l.toUpperCase() : "_").join(" ");
-    document.getElementById("word").textContent = display;
+    const isLost = wrongCount >= MAX_WRONG;
+    const html = word.split("").map(l => {
+        const revealed = guessed.has(l);
+        const showOnLoss = isLost && !revealed;
+        return `<span class="letter ${revealed ? 'revealed' : ''} ${showOnLoss ? 'lost' : ''}">${revealed || isLost ? l.toUpperCase() : '&nbsp;'}</span>`;
+    }).join("");
+    document.getElementById("word").innerHTML = html;
+}
+
+function calculatePoints() {
+    const uniqueLetters = new Set(word.split("")).size;
+    const basePoints = uniqueLetters * 10;
+    const livesBonus = (MAX_WRONG - wrongCount) * 15;
+    const streakBonus = winStreak * 5;
+    const lengthBonus = word.length >= 7 ? 20 : 0;
+    return basePoints + livesBonus + streakBonus + lengthBonus;
+}
+
+function spawnConfetti() {
+    const colors = ["#e94560", "#2ecc71", "#f5a623", "#3498db", "#9b59b6", "#1abc9c"];
+    for (let i = 0; i < 40; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.top = "-10px";
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1 + Math.random() * 1.5) + "s";
+        el.style.animationDelay = Math.random() * 0.5 + "s";
+        el.style.width = (6 + Math.random() * 8) + "px";
+        el.style.height = (6 + Math.random() * 8) + "px";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
 }
 
 function checkGameOver() {
     const msg = document.getElementById("message");
+    const pts = document.getElementById("pointsEarned");
     if (word.split("").every(l => guessed.has(l))) {
+        const earned = calculatePoints();
+        score += earned;
+        winStreak++;
+        wins++;
+        if (score > highScore) highScore = score;
         msg.textContent = "You win!";
         msg.className = "message win";
+        pts.textContent = `+${earned} points (${MAX_WRONG - wrongCount} lives bonus, ${winStreak}x streak)`;
         gameOver = true;
         document.getElementById("newGame").style.display = "inline-block";
+        spawnConfetti();
+        saveStats();
+        updateScoreboard();
     } else if (wrongCount >= MAX_WRONG) {
-        msg.textContent = "You lose! The word was: " + word.toUpperCase();
+        const penalty = Math.min(score, 25);
+        score = Math.max(0, score - penalty);
+        winStreak = 0;
+        losses++;
+        msg.innerHTML = `The word was: <strong>${word.toUpperCase()}</strong>`;
         msg.className = "message lose";
+        pts.textContent = penalty > 0 ? `-${penalty} points` : "";
         gameOver = true;
         document.getElementById("newGame").style.display = "inline-block";
+        updateWord();
+        saveStats();
+        updateScoreboard();
     }
 }
 
 function drawHangman() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#e94560";
-    ctx.lineWidth = 3;
+
+    // Draw ground with grass effect
+    ctx.strokeStyle = "#2d4a3e";
+    ctx.lineWidth = 2;
+    for (let i = 20; i < 180; i += 8) {
+        ctx.beginPath();
+        ctx.moveTo(i, 290);
+        ctx.lineTo(i + 3, 282 + Math.random() * 4);
+        ctx.stroke();
+    }
+
+    // Gallows with wood texture
+    ctx.strokeStyle = "#8b6914";
+    ctx.lineWidth = 5;
     ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
     // base
-    ctx.beginPath(); ctx.moveTo(30, 270); ctx.lineTo(170, 270); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20, 290); ctx.lineTo(180, 290); ctx.stroke();
     // pole
-    ctx.beginPath(); ctx.moveTo(100, 270); ctx.lineTo(100, 30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(60, 290); ctx.lineTo(60, 30); ctx.stroke();
+    // support brace
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(60, 70); ctx.lineTo(100, 30); ctx.stroke();
     // top bar
-    ctx.beginPath(); ctx.moveTo(100, 30); ctx.lineTo(210, 30); ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(55, 30); ctx.lineTo(210, 30); ctx.stroke();
     // rope
-    ctx.beginPath(); ctx.moveTo(210, 30); ctx.lineTo(210, 60); ctx.stroke();
+    ctx.strokeStyle = "#a08040";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(210, 30); ctx.lineTo(210, 58); ctx.stroke();
+
+    // Nail at top
+    ctx.fillStyle = "#888";
+    ctx.beginPath(); ctx.arc(210, 30, 3, 0, Math.PI * 2); ctx.fill();
+
+    if (wrongCount === 0) return;
+
+    const swingOffset = wrongCount >= MAX_WRONG ? 0 : Math.sin(Date.now() / 800) * 2;
+    const cx = 210 + swingOffset;
+
+    // head
+    if (wrongCount >= 1) {
+        // head glow on death
+        if (wrongCount >= MAX_WRONG) {
+            ctx.shadowColor = "#e94560";
+            ctx.shadowBlur = 15;
+        }
+        ctx.strokeStyle = "#eee";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(cx, 78, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // eyes
+        if (wrongCount >= MAX_WRONG) {
+            // X eyes
+            ctx.strokeStyle = "#e94560";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cx - 10, 73); ctx.lineTo(cx - 4, 79); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx - 4, 73); ctx.lineTo(cx - 10, 79); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + 4, 73); ctx.lineTo(cx + 10, 79); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + 10, 73); ctx.lineTo(cx + 4, 79); ctx.stroke();
+            // frown
+            ctx.beginPath(); ctx.arc(cx, 92, 7, Math.PI, 0); ctx.stroke();
+        } else if (wrongCount >= 4) {
+            // worried eyes
+            ctx.fillStyle = "#eee";
+            ctx.beginPath(); ctx.arc(cx - 6, 76, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 6, 76, 2.5, 0, Math.PI * 2); ctx.fill();
+            // worried mouth
+            ctx.strokeStyle = "#eee";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(cx, 90, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+        } else {
+            // normal eyes
+            ctx.fillStyle = "#eee";
+            ctx.beginPath(); ctx.arc(cx - 6, 76, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 6, 76, 2, 0, Math.PI * 2); ctx.fill();
+        }
+    }
 
     ctx.strokeStyle = "#eee";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
 
-    if (wrongCount >= 1) {
-        // head
-        ctx.beginPath(); ctx.arc(210, 80, 20, 0, Math.PI * 2); ctx.stroke();
-    }
+    // body
     if (wrongCount >= 2) {
-        // body
-        ctx.beginPath(); ctx.moveTo(210, 100); ctx.lineTo(210, 170); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 96); ctx.lineTo(cx, 170); ctx.stroke();
     }
+    // left arm
     if (wrongCount >= 3) {
-        // left arm
-        ctx.beginPath(); ctx.moveTo(210, 120); ctx.lineTo(175, 150); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 115); ctx.lineTo(cx - 30, 145); ctx.stroke();
+        // hand
+        ctx.beginPath(); ctx.arc(cx - 32, 147, 3, 0, Math.PI * 2); ctx.stroke();
     }
+    // right arm
     if (wrongCount >= 4) {
-        // right arm
-        ctx.beginPath(); ctx.moveTo(210, 120); ctx.lineTo(245, 150); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 115); ctx.lineTo(cx + 30, 145); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + 32, 147, 3, 0, Math.PI * 2); ctx.stroke();
     }
+    // left leg
     if (wrongCount >= 5) {
-        // left leg
-        ctx.beginPath(); ctx.moveTo(210, 170); ctx.lineTo(175, 210); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 170); ctx.lineTo(cx - 25, 210); ctx.stroke();
+        // foot
+        ctx.beginPath(); ctx.moveTo(cx - 25, 210); ctx.lineTo(cx - 35, 210); ctx.stroke();
     }
+    // right leg
     if (wrongCount >= 6) {
-        // right leg
-        ctx.beginPath(); ctx.moveTo(210, 170); ctx.lineTo(245, 210); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 170); ctx.lineTo(cx + 25, 210); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 25, 210); ctx.lineTo(cx + 35, 210); ctx.stroke();
     }
 }
 
