@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .game {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            padding: 20px;
+        }
+        h1 { margin-bottom: 20px; color: #e94560; }
+        canvas {
+            background: #16213e;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .word {
+            font-size: 2rem;
+            letter-spacing: 0.5rem;
+            margin-bottom: 20px;
+            min-height: 3rem;
+        }
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .keyboard button {
+            width: 42px;
+            height: 42px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background: #0f3460;
+            color: #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .keyboard button:hover:not(:disabled) { background: #e94560; }
+        .keyboard button:disabled { background: #333; color: #666; cursor: default; }
+        .keyboard button.correct { background: #2ecc71; color: #fff; }
+        .keyboard button.wrong { background: #c0392b; color: #fff; }
+        .message {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            min-height: 2rem;
+        }
+        .message.win { color: #2ecc71; }
+        .message.lose { color: #e94560; }
+        #newGame {
+            padding: 10px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            background: #e94560;
+            color: #fff;
+            cursor: pointer;
+            display: none;
+        }
+        #newGame:hover { background: #c0392b; }
+        .guesses-left { margin-bottom: 10px; color: #aaa; }
+    </style>
+</head>
+<body>
+<div class="game">
+    <h1>Hangman</h1>
+    <canvas id="canvas" width="300" height="300"></canvas>
+    <div class="guesses-left">Guesses left: <span id="remaining">6</span></div>
+    <div class="word" id="word"></div>
+    <div class="keyboard" id="keyboard"></div>
+    <div class="message" id="message"></div>
+    <button id="newGame" onclick="startGame()">New Game</button>
+</div>
+
+<script>
+const WORDS = [
+    "javascript",
+    "elephant",
+    "galaxy",
+    "puzzle",
+    "wizard",
+    "oxygen",
+    "hockey",
+    "quartz",
+    "dolphin",
+    "volcano"
+];
+
+const MAX_WRONG = 6;
+let word, guessed, wrongCount, gameOver;
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function startGame() {
+    word = WORDS[Math.floor(Math.random() * WORDS.length)];
+    guessed = new Set();
+    wrongCount = 0;
+    gameOver = false;
+    document.getElementById("message").textContent = "";
+    document.getElementById("message").className = "message";
+    document.getElementById("newGame").style.display = "none";
+    document.getElementById("remaining").textContent = MAX_WRONG;
+    buildKeyboard();
+    updateWord();
+    drawHangman();
+}
+
+function buildKeyboard() {
+    const kb = document.getElementById("keyboard");
+    kb.innerHTML = "";
+    for (let i = 65; i <= 90; i++) {
+        const letter = String.fromCharCode(i).toLowerCase();
+        const btn = document.createElement("button");
+        btn.textContent = letter.toUpperCase();
+        btn.id = "key-" + letter;
+        btn.addEventListener("click", () => guess(letter));
+        kb.appendChild(btn);
+    }
+}
+
+function guess(letter) {
+    if (gameOver || guessed.has(letter)) return;
+    guessed.add(letter);
+    const btn = document.getElementById("key-" + letter);
+    if (word.includes(letter)) {
+        btn.classList.add("correct");
+    } else {
+        btn.classList.add("wrong");
+        wrongCount++;
+        document.getElementById("remaining").textContent = MAX_WRONG - wrongCount;
+    }
+    btn.disabled = true;
+    updateWord();
+    drawHangman();
+    checkGameOver();
+}
+
+function updateWord() {
+    const display = word.split("").map(l => guessed.has(l) ? l.toUpperCase() : "_").join(" ");
+    document.getElementById("word").textContent = display;
+}
+
+function checkGameOver() {
+    const msg = document.getElementById("message");
+    if (word.split("").every(l => guessed.has(l))) {
+        msg.textContent = "You win!";
+        msg.className = "message win";
+        gameOver = true;
+        document.getElementById("newGame").style.display = "inline-block";
+    } else if (wrongCount >= MAX_WRONG) {
+        msg.textContent = "You lose! The word was: " + word.toUpperCase();
+        msg.className = "message lose";
+        gameOver = true;
+        document.getElementById("newGame").style.display = "inline-block";
+    }
+}
+
+function drawHangman() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#e94560";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+
+    // base
+    ctx.beginPath(); ctx.moveTo(30, 270); ctx.lineTo(170, 270); ctx.stroke();
+    // pole
+    ctx.beginPath(); ctx.moveTo(100, 270); ctx.lineTo(100, 30); ctx.stroke();
+    // top bar
+    ctx.beginPath(); ctx.moveTo(100, 30); ctx.lineTo(210, 30); ctx.stroke();
+    // rope
+    ctx.beginPath(); ctx.moveTo(210, 30); ctx.lineTo(210, 60); ctx.stroke();
+
+    ctx.strokeStyle = "#eee";
+    ctx.lineWidth = 2;
+
+    if (wrongCount >= 1) {
+        // head
+        ctx.beginPath(); ctx.arc(210, 80, 20, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (wrongCount >= 2) {
+        // body
+        ctx.beginPath(); ctx.moveTo(210, 100); ctx.lineTo(210, 170); ctx.stroke();
+    }
+    if (wrongCount >= 3) {
+        // left arm
+        ctx.beginPath(); ctx.moveTo(210, 120); ctx.lineTo(175, 150); ctx.stroke();
+    }
+    if (wrongCount >= 4) {
+        // right arm
+        ctx.beginPath(); ctx.moveTo(210, 120); ctx.lineTo(245, 150); ctx.stroke();
+    }
+    if (wrongCount >= 5) {
+        // left leg
+        ctx.beginPath(); ctx.moveTo(210, 170); ctx.lineTo(175, 210); ctx.stroke();
+    }
+    if (wrongCount >= 6) {
+        // right leg
+        ctx.beginPath(); ctx.moveTo(210, 170); ctx.lineTo(245, 210); ctx.stroke();
+    }
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key.length === 1 && e.key.match(/[a-z]/i)) {
+        guess(e.key.toLowerCase());
+    }
+});
+
+startGame();
+</script>
+</body>
+</html>
